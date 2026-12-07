@@ -1,0 +1,92 @@
+{
+  "source": {
+    "url": "https://files.grouplens.org/datasets/movielens/ml-100k.zip",
+    "sha256": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229",
+    "bytes": 4924029
+  },
+  "training_ratings": 85000,
+  "holdout_ratings": 15000,
+  "holdout_start_utc": "1998-03-27T22:06:55.350000024+00:00",
+  "validation_ndcg_by_alpha": {
+    "0.25": 0.20833790663381058,
+    "0.5": 0.21881356571570545,
+    "0.65": 0.2260837474871363,
+    "0.8": 0.22919667472074384
+  },
+  "selected_alpha": 0.8,
+  "methods": {
+    "popular": {
+      "all": {
+        "users": 212,
+        "recall_at_10": 0.08501004072038355,
+        "ndcg_at_10": 0.26672901505404106
+      },
+      "cold_no_positive_history": {
+        "users": 136,
+        "recall_at_10": 0.07459952996125985,
+        "ndcg_at_10": 0.33366384498287516
+      },
+      "known_positive_history": {
+        "users": 76,
+        "recall_at_10": 0.10363937576302593,
+        "ndcg_at_10": 0.14695089833928554
+      }
+    },
+    "collaborative": {
+      "all": {
+        "users": 212,
+        "recall_at_10": 0.0827694355592253,
+        "ndcg_at_10": 0.2740269626037362
+      },
+      "cold_no_positive_history": {
+        "users": 136,
+        "recall_at_10": 0.07459952996125985,
+        "ndcg_at_10": 0.33366384498287516
+      },
+      "known_positive_history": {
+        "users": 76,
+        "recall_at_10": 0.09738926662926863,
+        "ndcg_at_10": 0.1673083309779087
+      }
+    },
+    "content": {
+      "all": {
+        "users": 212,
+        "recall_at_10": 0.06887486046741884,
+        "ndcg_at_10": 0.24275238882615488
+      },
+      "cold_no_positive_history": {
+        "users": 136,
+        "recall_at_10": 0.07459952996125985,
+        "ndcg_at_10": 0.33366384498287516
+      },
+      "known_positive_history": {
+        "users": 76,
+        "recall_at_10": 0.05863071505738754,
+        "ndcg_at_10": 0.08006873044044482
+      }
+    },
+    "hybrid": {
+      "all": {
+        "users": 212,
+        "recall_at_10": 0.08569894972752069,
+        "ndcg_at_10": 0.2746468420834403
+      },
+      "cold_no_positive_history": {
+        "users": 136,
+        "recall_at_10": 0.07459952996125985,
+        "ndcg_at_10": 0.33366384498287516
+      },
+      "known_positive_history": {
+        "users": 76,
+        "recall_at_10": 0.10556106930925058,
+        "ndcg_at_10": 0.16903746847392515
+      }
+    }
+  },
+  "monitoring": [
+    "recommended coverage at K, popularity concentration and cold-start rate",
+    "validate time-based ranking when new ratings mature",
+    "measure exposure and actual usage only via randomized online test"
+  ]
+}

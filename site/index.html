@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hybrid Media Recommender API</title>
+<style>
+body{max-width:1050px;margin:2rem auto;padding:0 1rem;font:17px/1.55 system-ui;background:#eef4f5;color:#10292e}header,section{background:white;padding:1.4rem;margin:1rem 0;border-radius:.7rem}h1{font-size:2rem;line-height:1.2}h2{font-size:1.25rem}button,select{font:inherit}td,th{padding:.55rem;text-align:left;word-break:break-word;border-bottom:1px solid #dde5e6}table{border-collapse:collapse;width:100%;font-size:.93rem}code{overflow-wrap:anywhere}.quiet{color:#3d5358}.table-wrap{overflow:auto}a{color:#035452}
+</style>
+<header><small>DATA SCIENCE PORTFOLIO • VERIFIED HISTORICAL BACKTEST</small><h1>Hybrid Media Recommender API</h1><p>Suggest movies after a viewer shares a few liked titles; fall back to popularity without explicit preferences.</p><p class="quiet">MovieLens is a historical explicit-rating benchmark. Unrated movies are unobserved, not dislikes. Legacy catalog and ratings are not evidence of modern streaming engagement; cold users should not be assumed demographically comparable.</p></header>
+<section><h2>Decision view</h2><p>Use ranking quality to decide whether the extra complexity deserves an online test. The local API accepts movie IDs rather than logins and demonstrates cold-start behaviour. The serving demo refits on all benchmark ratings, unlike the evaluation.</p><label>Report section <select id="category"></select></label><p id="count" class="quiet" aria-live="polite"></p><div class="table-wrap"><table><thead><tr><th scope="col">Metric or scenario</th><th scope="col">Observed value</th></tr></thead><tbody id="metrics"></tbody></table></div></section>
+<section><h2>Data provenance</h2><p><a href="https://grouplens.org/datasets/movielens/100k/">Source page and dataset terms</a></p><p>Source SHA-256: <code id="hash"></code></p></section>
+<script id="dataset" type="application/json">{"source": {"url": "https://files.grouplens.org/datasets/movielens/ml-100k.zip", "sha256": "50d2a982c66986937beb9ffb3aa76efe955bf3d5c6b761f4e3a7cd717c6a3229", "bytes": 4924029}, "training_ratings": 85000, "holdout_ratings": 15000, "holdout_start_utc": "1998-03-27T22:06:55.350000024+00:00", "validation_ndcg_by_alpha": {"0.25": 0.20833790663381058, "0.5": 0.21881356571570545, "0.65": 0.2260837474871363, "0.8": 0.22919667472074384}, "selected_alpha": 0.8, "methods": {"popular": {"all": {"users": 212, "recall_at_10": 0.08501004072038355, "ndcg_at_10": 0.26672901505404106}, "cold_no_positive_history": {"users": 136, "recall_at_10": 0.07459952996125985, "ndcg_at_10": 0.33366384498287516}, "known_positive_history": {"users": 76, "recall_at_10": 0.10363937576302593, "ndcg_at_10": 0.14695089833928554}}, "collaborative": {"all": {"users": 212, "recall_at_10": 0.0827694355592253, "ndcg_at_10": 0.2740269626037362}, "cold_no_positive_history": {"users": 136, "recall_at_10": 0.07459952996125985, "ndcg_at_10": 0.33366384498287516}, "known_positive_history": {"users": 76, "recall_at_10": 0.09738926662926863, "ndcg_at_10": 0.1673083309779087}}, "content": {"all": {"users": 212, "recall_at_10": 0.06887486046741884, "ndcg_at_10": 0.24275238882615488}, "cold_no_positive_history": {"users": 136, "recall_at_10": 0.07459952996125985, "ndcg_at_10": 0.33366384498287516}, "known_positive_history": {"users": 76, "recall_at_10": 0.05863071505738754, "ndcg_at_10": 0.08006873044044482}}, "hybrid": {"all": {"users": 212, "recall_at_10": 0.08569894972752069, "ndcg_at_10": 0.2746468420834403}, "cold_no_positive_history": {"users": 136, "recall_at_10": 0.07459952996125985, "ndcg_at_10": 0.33366384498287516}, "known_positive_history": {"users": 76, "recall_at_10": 0.10556106930925058, "ndcg_at_10": 0.16903746847392515}}}, "monitoring": ["recommended coverage at K, popularity concentration and cold-start rate", "validate time-based ranking when new ratings mature", "measure exposure and actual usage only via randomized online test"]}</script>
+<script>
+const data=JSON.parse(document.querySelector("#dataset").textContent), select=document.querySelector("#category"), metrics=document.querySelector("#metrics");
+function fmt(x){return typeof x==="number" ? Intl.NumberFormat("en",{maximumSignificantDigits:7}).format(x) : String(x);}
+function flatten(x,path=[]){
+ if(x===null || typeof x!=="object")return [[path.join(" › "),fmt(x)]];
+ return Object.entries(x).flatMap(([k,v])=>flatten(v,[...path,Number.isInteger(Number(k))&&Array.isArray(x)?"Scenario "+(+k+1):k.replaceAll("_"," ")]));
+}
+const order=Object.keys(data).filter(x=>x!=="source").sort((a,b)=>+(b==="methods")-+(a==="methods"));
+for(const k of order){const option=document.createElement("option");option.value=k;option.textContent=k.replaceAll("_"," ");select.append(option);}
+function render(){
+ const rows=flatten(data[select.value],[select.value.replaceAll("_"," ")]);
+ metrics.replaceChildren();
+ for(const [label,value] of rows){const tr=document.createElement("tr");for(const x of [label,value]){const td=document.createElement("td");td.textContent=x;tr.append(td);}metrics.append(tr);}
+ document.querySelector("#count").textContent=rows.length+" entries";
+}
+document.querySelector("#hash").textContent=data.source.sha256;
+select.addEventListener("change",render);render();
+</script></html>
